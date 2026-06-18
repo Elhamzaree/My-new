@@ -323,6 +323,62 @@ io.on("connection", (socket) => {
     if (rows.length) socket.join(`group:${groupId}`);
   });
 
+  // ── Call signaling ────────────────────────────────────────────────────────
+  socket.on("call_offer", async ({ to, offer, type, callId }) => {
+    const userId = socketUsers.get(socket.id);
+    if (!userId) return;
+    try {
+      const { rows: userRows } = await query("SELECT * FROM users WHERE id = $1", [userId]);
+      const caller = userRows[0];
+      let cId = callId;
+      if (!cId || isNaN(Number(cId))) {
+        const { rows } = await query(
+          `INSERT INTO calls ("callerId","receiverId",type,status) VALUES ($1,$2,$3,'ringing') RETURNING *`,
+          [userId, to, type || "audio"]
+        );
+        cId = rows[0].id;
+      }
+      emitToUser(to, "incoming_call", {
+        callerId: userId,
+        callerName: caller?.displayName || `User ${userId}`,
+        callerAvatar: caller?.avatarUrl || null,
+        type: type || "audio",
+        callId: cId,
+        offer,
+      });
+    } catch (e) {
+      console.error("call_offer error:", e);
+    }
+  });
+
+  socket.on("call_answer", async ({ to, answer, callId }) => {
+    emitToUser(to, "call_answered", { answer, callId });
+    if (callId) {
+      await query("UPDATE calls SET status='ongoing' WHERE id=$1", [callId]).catch(() => {});
+    }
+  });
+
+  socket.on("call_ice_candidate", ({ to, candidate, callId }) => {
+    emitToUser(to, "call_ice_candidate", { candidate, callId });
+  });
+
+  socket.on("call_end", async ({ to, callId, duration }) => {
+    emitToUser(to, "call_ended", { callId });
+    if (callId) {
+      await query(
+        "UPDATE calls SET status='completed', duration=$1 WHERE id=$2",
+        [Math.round(duration || 0), callId]
+      ).catch(() => {});
+    }
+  });
+
+  socket.on("call_reject", async ({ to, callId }) => {
+    emitToUser(to, "call_rejected", { callId });
+    if (callId) {
+      await query("UPDATE calls SET status='rejected' WHERE id=$1", [callId]).catch(() => {});
+    }
+  });
+
   socket.on("disconnect", async () => {
     const userId = socketUsers.get(socket.id);
     if (!userId) return;

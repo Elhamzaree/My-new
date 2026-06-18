@@ -79,6 +79,7 @@ interface Props {
   onDelete?: (message: Message) => void;
   onReply?: (message: Message) => void;
   onReact?: (message: Message, emoji: string) => void;
+  onLongPress?: () => void;
 }
 
 const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🔥"];
@@ -267,7 +268,7 @@ function MessageContent({ message, isMine }: { message: Message; isMine: boolean
   );
 }
 
-export function MessageBubble({ message, isMine, myUserId, onEdit, onDelete, onReply, onReact }: Props) {
+export function MessageBubble({ message, isMine, myUserId, onEdit, onDelete, onReply, onReact, onLongPress }: Props) {
   const colors = useColors();
 
   const time = new Date(message.createdAt).toLocaleTimeString([], {
@@ -276,6 +277,7 @@ export function MessageBubble({ message, isMine, myUserId, onEdit, onDelete, onR
   });
 
   function handleLongPress() {
+    if (onLongPress) { onLongPress(); return; }
     if (message.isDeleted) return;
     const actions: string[] = [];
     if (onReact) actions.push("React");

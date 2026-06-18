@@ -15,6 +15,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { CallProvider } from "@/contexts/CallContext";
 import { SocketProvider } from "@/contexts/SocketContext";
 import { initDb } from "@/lib/localDb";
 
@@ -60,6 +61,10 @@ function RootLayoutNav() {
           name="friends"
           options={{ headerShown: false, animation: "slide_from_right" }}
         />
+        <Stack.Screen
+          name="call/[userId]"
+          options={{ headerShown: false, animation: "fade", presentation: "fullScreenModal" }}
+        />
       </Stack>
     </AuthGate>
   );
@@ -98,11 +103,13 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <SocketProvider>
-              <GestureHandlerRootView style={{ flex: 1 }}>
-                <KeyboardProvider>
-                  <RootLayoutNav />
-                </KeyboardProvider>
-              </GestureHandlerRootView>
+              <CallProvider>
+                <GestureHandlerRootView style={{ flex: 1 }}>
+                  <KeyboardProvider>
+                    <RootLayoutNav />
+                  </KeyboardProvider>
+                </GestureHandlerRootView>
+              </CallProvider>
             </SocketProvider>
           </AuthProvider>
         </QueryClientProvider>

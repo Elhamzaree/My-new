@@ -58,6 +58,7 @@
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "expo-av": "^16.0.8",
+    "expo-clipboard": "^8.0.8",
     "expo-document-picker": "^14.0.8",
     "expo-notifications": "^0.32.17",
     "expo-secure-store": "^15.0.8",
