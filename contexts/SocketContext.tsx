@@ -6,6 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { Platform } from "react-native";
 import { io, Socket } from "socket.io-client";
 import { useAuth } from "./AuthContext";
 
@@ -41,7 +42,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
 
     const sock = io(SOCKET_URL, {
       path: "/api/socket.io",
-      transports: ["polling", "websocket"],
+      transports: Platform.OS === "web" ? ["polling"] : ["polling", "websocket"],
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionAttempts: 10,

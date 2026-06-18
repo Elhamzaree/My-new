@@ -1,0 +1,1 @@
+- [Backend architecture](backend-arch.md) — Metro dev server (port 18115→ext 80) proxies /api/* to Express+PG backend on port 3001; no separate port mapping needed.
